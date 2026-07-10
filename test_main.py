@@ -1,7 +1,19 @@
+import pytest
 from fastapi.testclient import TestClient
-from main import app
+from main import app, user_profiles_db
 
 client = TestClient(app)
+
+@pytest.fixture(autouse=True)
+def setup_db():
+    """Эта фикстура сбрасывает состояние 'БД' перед каждым тестом"""
+    user_profiles_db[1] = {
+        "id": 1,
+        "username": "baktybek",
+        "email": "baktybek@example.com",
+        "age": 25,
+        "bio": "Developer"
+    }
 
 
 def test_get_profile_success():
@@ -24,7 +36,7 @@ def test_update_profile_success():
 
 
 def test_update_profile_validation_error():
-    # Передаем некорректное имя (слишком короткое) и возраст (меньше 14)
+    # Имя слишком короткое (2 символа вместо минимум 3)
     payload = {"username": "jo", "age": 10}
     response = client.put("/api/v1/profile/1", json=payload)
     assert response.status_code == 422

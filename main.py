@@ -11,9 +11,7 @@ class ProfileUpdate(BaseModel):
     age: Optional[int] = Field(None, ge=14, le=120)
     bio: Optional[str] = Field(None, max_length=200)
 
-    # Исправлено: переход на Pydantic V2 синтаксис
     @field_validator("username")
-    @classmethod
     def username_alpha_numeric(cls, v: Optional[str]) -> Optional[str]:
         if v is not None and not v.isalnum():
             raise ValueError("Username must be alphanumeric (only letters and numbers)")
@@ -28,7 +26,7 @@ class ProfileResponse(BaseModel):
     bio: Optional[str] = None
 
 
-# Имитация базы данных
+# Имитация БД
 user_profiles_db = {
     1: {
         "id": 1,
@@ -60,7 +58,6 @@ def update_profile(user_id: int, profile_data: ProfileUpdate):
             detail=f"User profile with ID {user_id} not found"
         )
 
-    # Исправлено: замена .dict() на .model_dump()
     update_fields = profile_data.model_dump(exclude_unset=True)
-    user_profiles_db[user_id].update(update_fields)
-    return user_profiles_db[user_id]
+    profile.update(update_fields)  # Обновляем объект напрямую через ссылку
+    return profile

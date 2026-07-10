@@ -1,0 +1,47 @@
+import os
+import subprocess
+
+
+def run_cmd(command):
+    result = subprocess.run(
+        command, shell=True, text=True, capture_output=True
+    )
+    if result.returncode != 0:
+        print(f"Ошибка в команде [{command}]: {result.stderr.strip()}")
+        return False
+    if result.stdout:
+        print(result.stdout.strip())
+    return True
+
+
+current_dir = os.path.dirname(os.path.abspath(__file__))
+os.chdir(current_dir)
+print(f"Работаем в папке: {current_dir}\n")
+
+print("--- Настройка репозитория ---")
+if not os.path.exists(".git"):
+    run_cmd("git init")
+    with open("README.md", "w", encoding="utf-8") as f:
+        f.write("# Мой проект")
+    run_cmd("git add README.md")
+    run_cmd('git commit -m "Начальный коммит"')
+    run_cmd("git branch -M main")
+
+print("\n--- Шаг 1: Создание новой ветки ---")
+run_cmd("git checkout -b dev_baktybek")
+
+print("\n--- Шаг 2: Создание файла baktybek.txt ---")
+file_name = "baktybek.txt"
+with open(file_name, "w", encoding="utf-8") as file:
+    file.write("Этот файл baktybek.txt был создан автоматически кодом Python!")
+print(f"Файл '{file_name}' успешно создан кодом Python.")
+
+print("\n--- Шаг 3: Фиксация изменений (Commit) ---")
+run_cmd(f"git add {file_name}")
+run_cmd('git commit -m "Добавлен файл baktybek.txt"')
+
+print("\n--- Шаг 4: Слияние (Merge) с веткой main ---")
+run_cmd("git checkout main")
+run_cmd("git merge dev_baktybek")
+
+print("\nПроцесс успешно завершен!")
